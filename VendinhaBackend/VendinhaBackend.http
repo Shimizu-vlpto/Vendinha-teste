@@ -1,0 +1,140 @@
+@host = http://localhost:5179
+
+### ---------- CLIENTES ----------
+
+### Listar todos os clientes
+GET {{host}}/api/Clientes
+Accept: application/json
+
+### Buscar um cliente pelo Id
+GET {{host}}/api/Clientes/1
+Accept: application/json
+
+### Cadastrar um cliente
+POST {{host}}/api/Clientes
+Content-Type: application/json
+
+{
+  "nomeCompleto": "Maria Silva",
+  "cpf": "52998224725",
+  "email": "maria@email.com",
+  "dataNascimento": "1995-04-10"
+}
+
+### Atualizar um cliente
+PUT {{host}}/api/Clientes/1
+Content-Type: application/json
+
+{
+  "nomeCompleto": "Maria Souza",
+  "cpf": "52998224725",
+  "email": "maria@email.com",
+  "dataNascimento": "1995-04-10"
+}
+
+### Remover um cliente
+DELETE {{host}}/api/Clientes/1
+
+### Erro de validação (nome vazio) -> 400 Bad Request
+POST {{host}}/api/Clientes
+Content-Type: application/json
+
+{
+  "nomeCompleto": "",
+  "cpf": "123",
+  "email": "x@email.com"
+}
+
+### Regra 1: CPF repetido -> 400 (rode o cadastro duas vezes)
+POST {{host}}/api/Clientes
+Content-Type: application/json
+
+{
+  "nomeCompleto": "Maria Silva",
+  "cpf": "52998224725",
+  "email": "maria@email.com",
+  "dataNascimento": "1995-04-10"
+}
+
+### Regra 2: nascimento no futuro -> 400
+POST {{host}}/api/Clientes
+Content-Type: application/json
+
+{
+  "nomeCompleto": "Bebê do Futuro",
+  "cpf": "11122233344",
+  "email": "futuro@email.com",
+  "dataNascimento": "2090-01-01"
+}
+
+### ---------- DÍVIDAS ----------
+
+### Listar todas as dívidas
+GET {{host}}/api/Dividas
+Accept: application/json
+
+### Listar as dívidas de um cliente
+GET {{host}}/api/Dividas/cliente/1
+Accept: application/json
+
+### Buscar uma dívida pelo Id
+GET {{host}}/api/Dividas/1
+Accept: application/json
+
+### Cadastrar uma dívida (o cliente 1 precisa existir)
+POST {{host}}/api/Dividas
+Content-Type: application/json
+
+{
+  "clienteId": 1,
+  "descricao": "Compras do mês",
+  "valor": 50.00,
+  "pago": false
+}
+
+### Marcar a dívida como paga
+PUT {{host}}/api/Dividas/1
+Content-Type: application/json
+
+{
+  "clienteId": 1,
+  "descricao": "Compras do mês",
+  "valor": 50.00,
+  "pago": true,
+  "dataPagamento": "2026-11-20T10:00:00"
+}
+
+### Remover uma dívida
+DELETE {{host}}/api/Dividas/1
+
+### Erro de validação (valor zero) -> 400 Bad Request
+POST {{host}}/api/Dividas
+Content-Type: application/json
+
+{
+  "clienteId": 1,
+  "descricao": "Teste",
+  "valor": 0
+}
+
+### Regra 1: cliente que não existe -> 400
+POST {{host}}/api/Dividas
+Content-Type: application/json
+
+{
+  "clienteId": 999,
+  "descricao": "Compras",
+  "valor": 10
+}
+
+### Regra 3: data de pagamento em dívida não paga -> 400
+POST {{host}}/api/Dividas
+Content-Type: application/json
+
+{
+  "clienteId": 1,
+  "descricao": "Compras",
+  "valor": 10,
+  "pago": false,
+  "dataPagamento": "2026-11-20T10:00:00"
+}
